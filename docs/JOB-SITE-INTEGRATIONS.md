@@ -35,7 +35,7 @@ For ChatGPT on the web, when your account/workspace supports custom MCP write ac
 
 For the ChatGPT desktop app, Simplify's guide describes **Settings → Integrations → Plugins → Add → Add MCP server**, using **Streamable HTTP** and the same URL, then OAuth authentication.
 
-**Plan note:** OpenAI's current documentation says full custom-MCP write support is available on Business and Enterprise/Edu; Pro connections are read/fetch-only. Do not assume a Free ChatGPT account can use Simplify's write-enabled MCP connection. This is separate from your Simplify+ subscription. You can still use Simplify's own website/iOS app and its Autopilot feature.
+**ChatGPT plan note:** OpenAI's current documentation says full custom-MCP support is available on Business and Enterprise/Edu. Pro can connect custom MCP servers with read/fetch permissions only; the current documentation does not list Free as supporting custom MCP connections. Do not assume a Free ChatGPT account can use Simplify's MCP connection. This is separate from your Simplify+ subscription. You can still use Simplify's own website/iOS app and its Autopilot feature.
 
 ### Configure Simplify itself
 
