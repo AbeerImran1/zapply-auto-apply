@@ -30,6 +30,10 @@ Zapply is a Discord job-listing autopilot. Once you have configured your candida
 
 When a form contains a required field it cannot safely answer, Zapply stops before submission and records `needs_manual`. If it clicks submit but cannot verify a confirmation, it records `submission_unknown` and will not retry automatically.
 
+## Job-site integrations
+
+See [Simplify+ and other ATS integrations](./docs/JOB-SITE-INTEGRATIONS.md) for official Simplify MCP setup, Simplify Autopilot limits, supported application-site configuration, and browser-runner limitations.
+
 ## Requirements
 
 - Node.js 22 or newer.
