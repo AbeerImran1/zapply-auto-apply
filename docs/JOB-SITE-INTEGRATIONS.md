@@ -15,6 +15,15 @@ With an active Simplify+ subscription and a completed profile/default resume, th
 - Read your candidate profile, preferences, resumes, Job Tracker, Autopilot status, and credit balance.
 - With the separate **Apply and update your profile** permission, save jobs, update tracker/preferences, create tailored resume copies, change Autopilot settings, and start applications through Simplify Autopilot.
 
+### Simplify Copilot and supported ATS sites
+
+Simplify's official Copilot browser extension supports many application forms on **Workday, Greenhouse, Lever, Ashby, iCIMS, and Taleo**. Support depends on the individual employer form, so a provider being listed does not guarantee every custom page will work. Copilot autofills fields from your Simplify profile and selected documents; its normal Copilot flow still asks you to review and click the employer's final Submit button.
+
+- [Install and set up Simplify Copilot](https://help.simplify.jobs/en/help/articles/1749022-install-and-set-up-copilot)
+- [Use Copilot to autofill applications](https://help.simplify.jobs/en/help/articles/2415391-use-copilot-to-autofill-applications)
+
+For desktop, the documented browsers include Chrome and Chromium-based Edge, Brave, and Arc; Firefox support is more limited. Chrome or Edge is the safer setup choice if the extension is not offered in your normal browser.
+
 ### Important limitation
 
 Simplify's own MCP documentation states that the assistant will not submit an application without asking you first. Simplify's normal Autopilot is also started by selecting a supported job, choosing preparation settings, and confirming the run. Once started, Simplify fills and submits the supported application without a further review step.
@@ -40,12 +49,13 @@ For the ChatGPT desktop app, Simplify's guide describes **Settings → Integrati
 ### Configure Simplify itself
 
 1. Sign in to the Simplify account that has Simplify+.
-2. Complete **Profile**: name, email, phone, location, work history, education, skills, LinkedIn/GitHub/portfolio, and accurate work-authorisation answers.
-3. Upload your current CV under **Documents** and mark the correct CV as **Default**.
-4. Set job preferences and target titles/locations.
-5. Open **Profile → Settings → Autopilot**. Decide whether to use the default CV or generate a tailored CV, and set the tailoring options to facts you can support.
-6. Check your Autopilot credit balance. Simplify currently documents 100 credits per week for Simplify+; one credit is used for a successfully submitted application, and unused credits do not roll over.
-7. For a job that Simplify marks as Autopilot-supported, select **Autopilot**, choose the resume/cover-letter options, and confirm the run. Check the result in the Autopilot tab.
+2. Install the [Simplify Copilot extension](https://simplify.jobs/copilot) in Chrome or Edge, sign in to it, and pin the extension to your toolbar.
+3. Complete **Profile**: name, email, phone, location, work history, education, skills, LinkedIn/GitHub/portfolio, and accurate work-authorisation answers.
+4. Upload your current CV under **Documents** and mark the correct CV as **Default**.
+5. Set job preferences and target titles/locations.
+6. Open **Profile → Settings → Autopilot**. Decide whether to use the default CV or generate a tailored CV, and set the tailoring options to facts you can support.
+7. Check your Autopilot credit balance. Simplify currently documents 100 credits per week for Simplify+; one credit is used for a successfully submitted application, and unused credits do not roll over.
+8. For a job that Simplify marks as Autopilot-supported, select **Autopilot**, choose the resume/cover-letter options, and confirm the run. Check the result in the Autopilot tab.
 
 Official guides:
 - [Simplify Autopilot setup](https://help.simplify.jobs/en/help/articles/1784339-get-started-with-autopilot)
