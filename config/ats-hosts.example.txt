@@ -1,0 +1,14 @@
+# Example ATS hostnames for AUTO_APPLY_ALLOWED_HOSTS
+# Review each employer site's terms before enabling. These are NOT enabled by default.
+# Zapply's generic HTML form runner is best-effort; provider compatibility is not guaranteed.
+boards.greenhouse.io
+jobs.lever.co
+jobs.ashbyhq.com
+myworkdayjobs.com
+jobs.smartrecruiters.com
+apply.workable.com
+icims.com
+taleo.net
+jobs.jobvite.com
+bamboohr.com
+recruitee.com
