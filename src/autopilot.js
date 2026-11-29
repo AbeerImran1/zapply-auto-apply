@@ -32,6 +32,10 @@ export function validateApplicationProfile(profile) {
       || profile.preferences.keywords.some((keyword) => typeof keyword !== 'string' || !keyword.trim())) {
     throw new Error('Set at least one real target keyword in preferences.keywords before enabling autopilot.');
   }
+  const minimumSalary = profile.preferences.minimumAnnualSalaryGBP;
+  if (minimumSalary !== undefined && (!Number.isFinite(Number(minimumSalary)) || Number(minimumSalary) < 0)) {
+    throw new Error('preferences.minimumAnnualSalaryGBP must be a non-negative number.');
+  }
   const work = profile.workAuthorisation ?? {};
   for (const key of ['authorisedToWork', 'requiresSponsorship']) {
     if (work[key] !== undefined && work[key] !== null && typeof work[key] !== 'boolean') {
