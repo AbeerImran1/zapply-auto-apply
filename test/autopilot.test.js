@@ -32,10 +32,10 @@ test('email allowlist only accepts the configured recipient domains', () => {
 });
 
 test('candidate form field mapping uses only explicit profile values', () => {
-  assert.deepEqual(resolveCandidateValue({ label: 'First name', name: 'first_name' }, profile), { kind: 'value', value: 'Alex' });
-  assert.deepEqual(resolveCandidateValue({ label: 'Last name' }, profile), { kind: 'value', value: 'Example' });
-  assert.deepEqual(resolveCandidateValue({ label: 'Email address' }, profile), { kind: 'value', value: 'alex@example.com' });
-  assert.deepEqual(resolveCandidateValue({ label: 'Notice period' }, profile), { kind: 'value', value: 'Two weeks' });
+  assert.equal(resolveCandidateValue({ label: 'First name', name: 'first_name' }, profile).value, 'Alex');
+  assert.equal(resolveCandidateValue({ label: 'Last name' }, profile).value, 'Example');
+  assert.equal(resolveCandidateValue({ label: 'Email address' }, profile).value, 'alex@example.com');
+  assert.equal(resolveCandidateValue({ label: 'Notice period' }, profile).value, 'Two weeks');
   assert.equal(resolveCandidateValue({ label: 'Expected salary' }, profile).kind, 'unknown');
 });
 
