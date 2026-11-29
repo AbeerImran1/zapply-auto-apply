@@ -4,7 +4,7 @@ import { createPdfFiles } from './documents.js';
 import { sendApplicationEmail, verifySmtp } from './mailer.js';
 import { getJob, listJobs, updateJobIf } from './storage.js';
 import { emailDomainIsAllowed, hostIsAllowed, submitApplicationWithBrowser } from './web-applier.js';
-import { isEmail } from './utils.js';
+import { isEmail, parseAnnualSalaryGBP } from './utils.js';
 
 let queue = Promise.resolve();
 
@@ -65,12 +65,48 @@ export function jobMatchesPreferences(job, preferences = {}) {
   const haystack = [job.role, job.company, job.description, job.location, job.employmentType].join(' ').toLowerCase();
   const excluded = (preferences.excludeKeywords ?? []).map((x) => String(x).toLowerCase()).filter(Boolean);
   if (excluded.some((keyword) => haystack.includes(keyword))) return false;
-  const included = (preferences.keywords ?? []).map((x) => String(x).toLowerCase()).filter(Boolean);
+
+  const included = (preferences.keywords ?? preferences.targetRoles ?? []).map((x) => String(x).toLowerCase()).filter(Boolean);
   if (included.length && !included.some((keyword) => haystack.includes(keyword))) return false;
+
+  const locationText = [job.location, job.description].join(' ').toLowerCase();
   const locations = (preferences.locations ?? []).map((x) => String(x).toLowerCase()).filter(Boolean);
-  if (locations.length && !locations.some((location) => String(job.location ?? '').toLowerCase().includes(location))) return false;
-  const types = (preferences.employmentTypes ?? []).map((x) => String(x).toLowerCase()).filter(Boolean);
-  if (types.length && !types.some((type) => String(job.employmentType ?? '').toLowerCase().includes(type))) return false;
+  if (locations.length) {
+    const hasUkWide = locations.some((item) => ['anywhere in the uk', 'anywhere in uk', 'united kingdom'].includes(item));
+    const isExplicitlyOutsideUk = /\\b(united states|u\\.s\\.a?\\.?|usa|canada|australia|india|france|germany|spain|italy|ireland|uae|united arab emirates|singapore)\\b/i.test(String(job.location ?? ''));
+    const remoteHybridMatch = locations.some((item) => {
+      if (item === 'remote') return /\\b(remote|work from home|wfh)\\b/i.test(locationText);
+      if (item === 'hybrid') return /\\bhybrid\\b/i.test(locationText);
+      return false;
+    });
+    const directMatch = locations.some((location) =>
+      !['anywhere in the uk', 'anywhere in uk', 'united kingdom', 'remote', 'hybrid'].includes(location)
+      && String(job.location ?? '').toLowerCase().includes(location));
+    const ukWideMatch = hasUkWide && (!job.location || !isExplicitlyOutsideUk);
+    if (!directMatch && !remoteHybridMatch && !ukWideMatch) return false;
+  }
+
+  const typeText = String(job.employmentType ?? '').toLowerCase();
+  const requestedTypes = (preferences.employmentTypes ?? []).map((x) => String(x).toLowerCase()).filter(Boolean);
+  const typeSynonyms = {
+    'graduate / internship': ['graduate', 'intern', 'internship'],
+    'full-time': ['full-time', 'full time', 'permanent'],
+    'part-time': ['part-time', 'part time'],
+    temporary: ['temporary', 'temp', 'fixed-term', 'fixed term', 'contract', 'casual'],
+  };
+  if (requestedTypes.length && !requestedTypes.some((type) =>
+    (typeSynonyms[type] ?? [type]).some((word) => typeText.includes(word)))) return false;
+
+  const salaryFloor = Number(preferences.minimumAnnualSalaryGBP ?? 0);
+  if (Number.isFinite(salaryFloor) && salaryFloor > 0) {
+    const parsed = parseAnnualSalaryGBP(job.salaryText || job.description || '');
+    const salaryMax = job.salaryBasis === 'annual' && job.salaryMaxAnnualGBP != null
+      ? Number(job.salaryMaxAnnualGBP)
+      : parsed.maximumAnnualGBP;
+    // Filter only when a clearly advertised annual ceiling is below the target.
+    // Unknown, hourly/daily/monthly, or overlapping ranges stay eligible.
+    if (salaryMax !== null && Number.isFinite(salaryMax) && salaryMax < salaryFloor) return false;
+  }
   return true;
 }
 
