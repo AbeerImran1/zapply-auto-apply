@@ -68,7 +68,7 @@ Keep the terminal open while the bot is running. Use `npm run dev` during develo
 
 ## Default job-search preferences
 
-The example application profile is prefilled with IT support, junior software development, technology internships, graduate technology roles, help desk, retail, customer service, and hospitality. It includes London, remote, hybrid, and UK-wide locations; full-time, part-time, graduate/internship, and temporary work; and a £22,000 minimum gross annual salary. Jobs with undisclosed pay, or only hourly/daily rates, remain eligible because they cannot be compared reliably with an annual salary target. Change the defaults in `private/application-profile.json` to match your actual search. On an existing installation, update that private file manually; setup does not overwrite it.
+The example application profile is prefilled with immediate notice, Summer 2027 internship availability, project-evidenced technical skills, and IT support, junior software development, technology internships, graduate technology roles, help desk, retail, customer service, and hospitality. It includes London, remote, hybrid, and UK-wide locations; full-time, part-time, graduate/internship, and temporary work; and a £22,000 minimum gross annual salary. Jobs with undisclosed pay, or only hourly/daily rates, remain eligible because they cannot be compared reliably with an annual salary target. Change the defaults in `private/application-profile.json` to match your actual search. On an existing installation, update that private file manually; setup does not overwrite it.
 
 ## One-time sign-in for an approved job site
 
