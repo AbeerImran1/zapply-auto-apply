@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hostIsAllowed, emailDomainIsAllowed, protectedQuestion, resolveCandidateValue } from '../src/web-applier.js';
-import { fieldContext, normaliseLabel, optionMatch } from '../src/form-engine.js';
+import { fieldContext, normaliseLabel, optionMatch, fillField } from '../src/form-engine.js';
 import { jobMatchesPreferences, validateApplicationProfile } from '../src/autopilot.js';
 import { parseAllowedHosts, parseBoolean } from '../src/config.js';
 import { parseAnnualSalaryGBP } from '../src/utils.js';
@@ -214,4 +214,39 @@ test('expanded protected-field detection blocks identity, legal and financial de
     'Bank account number',
     'I agree to the terms and conditions',
   ]) assert.equal(protectedQuestion(phrase), true);
+});
+
+
+test('required checkbox is checked only when an explicit saved answer says yes', async () => {
+  const state = { checked: false };
+  const field = {
+    async check() { state.checked = true; },
+    async uncheck() { state.checked = false; },
+  };
+  const result = await fillField({
+    field,
+    meta: { tag: 'input', type: 'checkbox', role: '', required: true, disabled: false, checked: false, question: 'Are you willing to relocate?', label: 'Willing to relocate' },
+    profile: { personal: {}, workAuthorisation: {}, answers: { 'Are you willing to relocate?': 'Yes' } },
+    pack: {},
+    scope: {},
+  });
+  assert.equal(result.outcome, 'filled');
+  assert.equal(state.checked, true);
+});
+
+test('required checkbox with no saved answer remains unresolved', async () => {
+  const state = { checked: false };
+  const field = {
+    async check() { state.checked = true; },
+    async uncheck() { state.checked = false; },
+  };
+  const result = await fillField({
+    field,
+    meta: { tag: 'input', type: 'checkbox', role: '', required: true, disabled: false, checked: false, question: 'Are you willing to relocate?', label: 'Willing to relocate' },
+    profile: { personal: {}, workAuthorisation: {}, answers: {} },
+    pack: {},
+    scope: {},
+  });
+  assert.equal(result.outcome, 'unresolved');
+  assert.equal(state.checked, false);
 });
