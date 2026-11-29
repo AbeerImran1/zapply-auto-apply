@@ -12,7 +12,7 @@ Zapply is a Discord job-listing autopilot. Once you have configured your candida
 - Creates a role-specific CV and cover-letter PDF using only facts in your supplied CV/profile.
 - Sends an application email when SMTP is configured and the recruiter email domain is explicitly allowlisted.
 - Otherwise uses Playwright on HTTPS application sites whose hostnames are explicitly allowlisted.
-- Fills standard identity/contact/profile fields using the saved application profile, attaches CV/cover-letter files, and submits when one unambiguous supported form and submit button are found.
+- Uses a reusable accessibility-aware form engine that reads associated labels, fieldsets, ARIA labels, placeholders and common ATS data attributes; supports native inputs/selects, common ARIA comboboxes, approved embedded frames, and up to eight ordinary application steps.
 - Records submitted, skipped, filtered, failed, and uncertain jobs in the local application queue.
 - Uses a serial queue, duplicate checks, and daily cap to reduce repeated submissions.
 - Resumes eligible new/prepared applications after a restart but never retries a send/submit attempt with uncertain delivery.
@@ -24,7 +24,7 @@ Zapply is a Discord job-listing autopilot. Once you have configured your candida
 - Required questions that cannot be answered from your saved profile.
 - Medical, disability, demographic, religion, race, gender, age, date-of-birth, criminal-record, diversity, legal attestation, signature, consent, or terms-acceptance questions.
 - Payment details, bank details, national insurance numbers, passport/identity numbers, or other sensitive identifiers.
-- Multi-page forms, custom widgets, non-standard application flows, or forms with ambiguous submit buttons.
+- Complex multi-page workflows, unsupported custom widgets, login-dependent account creation, or forms with ambiguous controls. Common multi-step forms and simple ARIA widgets are supported on a best-effort basis.
 - Sites or recruiter email domains that you have not allowlisted.
 - Websites whose terms prohibit automated access or applications. You are responsible for checking the rules for each site you allowlist.
 

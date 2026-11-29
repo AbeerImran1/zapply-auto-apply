@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hostIsAllowed, emailDomainIsAllowed, protectedQuestion, resolveCandidateValue } from '../src/web-applier.js';
+import { fieldContext, normaliseLabel, optionMatch, fillField } from '../src/form-engine.js';
 import { jobMatchesPreferences, validateApplicationProfile } from '../src/autopilot.js';
 import { parseAllowedHosts, parseBoolean } from '../src/config.js';
 import { parseAnnualSalaryGBP } from '../src/utils.js';
@@ -31,10 +32,10 @@ test('email allowlist only accepts the configured recipient domains', () => {
 });
 
 test('candidate form field mapping uses only explicit profile values', () => {
-  assert.deepEqual(resolveCandidateValue({ label: 'First name', name: 'first_name' }, profile), { kind: 'value', value: 'Alex' });
-  assert.deepEqual(resolveCandidateValue({ label: 'Last name' }, profile), { kind: 'value', value: 'Example' });
-  assert.deepEqual(resolveCandidateValue({ label: 'Email address' }, profile), { kind: 'value', value: 'alex@example.com' });
-  assert.deepEqual(resolveCandidateValue({ label: 'Notice period' }, profile), { kind: 'value', value: 'Two weeks' });
+  assert.equal(resolveCandidateValue({ label: 'First name', name: 'first_name' }, profile).value, 'Alex');
+  assert.equal(resolveCandidateValue({ label: 'Last name' }, profile).value, 'Example');
+  assert.equal(resolveCandidateValue({ label: 'Email address' }, profile).value, 'alex@example.com');
+  assert.equal(resolveCandidateValue({ label: 'Notice period' }, profile).value, 'Two weeks');
   assert.equal(resolveCandidateValue({ label: 'Expected salary' }, profile).kind, 'unknown');
 });
 
@@ -158,4 +159,94 @@ test('unknown employment type remains eligible instead of being guessed', () => 
     keywords: ['IT support'], locations: ['London'],
     employmentTypes: ['Full-time', 'Part-time'],
   }), true);
+});
+
+
+test('accessible form metadata combines fieldset questions, labels and ARIA names', () => {
+  const context = fieldContext({
+    question: 'What is your employment history?',
+    label: 'Current employer',
+    ariaLabel: '',
+    ariaLabelledBy: 'experience-heading',
+    placeholder: 'Company name',
+  });
+  assert.match(context, /employment history/);
+  assert.match(context, /current employer/);
+  assert.match(context, /experience heading/);
+  assert.equal(normaliseLabel('Employment Type / Full-Time'), 'employment type full time');
+});
+
+test('form answer resolver uses immediate notice and Summer 2027 availability', () => {
+  const candidate = {
+    availability: { noticePeriod: 'Immediate', internshipAvailability: 'Summer 2027' },
+    personal: {},
+    workAuthorisation: {},
+    answers: {},
+  };
+  assert.equal(resolveCandidateValue({ label: 'Notice period' }, candidate).value, 'Immediate');
+  assert.equal(resolveCandidateValue({ label: 'Internship availability' }, candidate).value, 'Summer 2027');
+});
+
+test('explicit custom answers match the exact field question only', () => {
+  const candidate = { personal: {}, workAuthorisation: {}, answers: { 'Are you willing to relocate?': 'No' } };
+  assert.deepEqual(
+    resolveCandidateValue({ question: 'Are you willing to relocate?', label: 'Answer' }, candidate),
+    { kind: 'value', value: 'No', source: 'explicit_answer' },
+  );
+  assert.equal(resolveCandidateValue({ question: 'Do you drive?' }, candidate).kind, 'unknown');
+});
+
+test('custom dropdown matching prefers exact accessible option labels', () => {
+  const options = [
+    { value: 'ft', text: 'Full-time', disabled: false },
+    { value: 'pt', text: 'Part-time', disabled: false },
+    { value: '', text: 'Select an option', disabled: true },
+  ];
+  assert.deepEqual(optionMatch(options, 'Full-time'), options[0]);
+  assert.equal(optionMatch(options, 'Unpaid'), null);
+});
+
+test('expanded protected-field detection blocks identity, legal and financial declarations', () => {
+  for (const phrase of [
+    'I confirm that the details are accurate',
+    'National Insurance number',
+    'Passport number',
+    'Bank account number',
+    'I agree to the terms and conditions',
+  ]) assert.equal(protectedQuestion(phrase), true);
+});
+
+
+test('required checkbox is checked only when an explicit saved answer says yes', async () => {
+  const state = { checked: false };
+  const field = {
+    async check() { state.checked = true; },
+    async uncheck() { state.checked = false; },
+  };
+  const result = await fillField({
+    field,
+    meta: { tag: 'input', type: 'checkbox', role: '', required: true, disabled: false, checked: false, question: 'Are you willing to relocate?', label: 'Willing to relocate' },
+    profile: { personal: {}, workAuthorisation: {}, answers: { 'Are you willing to relocate?': 'Yes' } },
+    pack: {},
+    scope: {},
+  });
+  assert.equal(result.outcome, 'filled');
+  assert.equal(state.checked, true);
+});
+
+test('required checkbox with no saved answer remains unresolved', async () => {
+  const state = { checked: false };
+  const field = {
+    async check() { state.checked = true; },
+    async uncheck() { state.checked = false; },
+  };
+  const result = await fillField({
+    field,
+    meta: { tag: 'input', type: 'checkbox', role: '', required: true, disabled: false, checked: false, question: 'Are you willing to relocate?', label: 'Willing to relocate' },
+    profile: { personal: {}, workAuthorisation: {}, answers: {} },
+    pack: {},
+    scope: {},
+  });
+  assert.equal(result.outcome, 'unresolved');
+  assert.equal(state.checked, false);
 });
