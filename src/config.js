@@ -73,7 +73,7 @@ export function loadConfig() {
   const guildId = process.env.DISCORD_GUILD_ID?.trim() || '';
   if (guildId && !/^\d{17,20}$/.test(guildId)) throw new Error('DISCORD_GUILD_ID must be a Discord server ID.');
 
-  const maxPerDay = Number(process.env.AUTO_APPLY_MAX_PER_DAY || 5);
+  const maxPerDay = Number(process.env.AUTO_APPLY_MAX_PER_DAY || 15);
   if (!Number.isInteger(maxPerDay) || maxPerDay < 1 || maxPerDay > 30) {
     throw new Error('AUTO_APPLY_MAX_PER_DAY must be an integer from 1 to 30.');
   }
