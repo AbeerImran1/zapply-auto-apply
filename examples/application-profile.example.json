@@ -4,13 +4,41 @@
     "lastName": "REPLACE_WITH_YOUR_LAST_NAME",
     "email": "REPLACE_WITH_YOUR_EMAIL",
     "phone": "",
-    "city": "",
+    "city": "London",
     "country": "United Kingdom",
     "postalCode": "",
     "linkedinUrl": "",
-    "githubUrl": "",
-    "portfolioUrl": ""
+    "githubUrl": "https://github.com/AbeerImran1",
+    "portfolioUrl": "https://www.abeerimranportfolio.com"
   },
+  "availability": {
+    "noticePeriod": "Immediate",
+    "internshipAvailability": "Summer 2027"
+  },
+  "skills": [
+    "Customer Service",
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "TypeScript",
+    "Python",
+    "Node.js",
+    "React",
+    "Next.js",
+    "Tailwind CSS",
+    "Express.js",
+    "Socket.IO",
+    "WebSockets",
+    "Git",
+    "GitHub",
+    "Playwright",
+    "Discord.js",
+    "OpenAI API Integration",
+    "Google Gemini API",
+    "Ollama",
+    "Speech Recognition",
+    "Text-to-Speech (pyttsx3)"
+  ],
   "workAuthorisation": {
     "authorisedToWork": null,
     "requiresSponsorship": null
@@ -59,7 +87,7 @@
     "minimumAnnualSalaryGBP": 22000
   },
   "answers": {
-    "Notice period": "",
+    "Notice period": "Immediate",
     "Salary expectations": ""
   }
 }
