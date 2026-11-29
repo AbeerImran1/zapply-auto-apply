@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { hostIsAllowed, emailDomainIsAllowed, protectedQuestion, resolveCandidateValue } from '../src/web-applier.js';
 import { jobMatchesPreferences, validateApplicationProfile } from '../src/autopilot.js';
 import { parseAllowedHosts, parseBoolean } from '../src/config.js';
+import { parseAnnualSalaryGBP } from '../src/utils.js';
 
 const profile = {
   personal: { firstName: 'Alex', lastName: 'Example', email: 'alex@example.com', city: 'London' },
@@ -94,4 +95,67 @@ test('autopilot requires real target keywords and explicit boolean work-authoris
     preferences: { keywords: ['junior developer'] },
     workAuthorisation: { authorisedToWork: null, requiresSponsorship: false },
   }).personal.firstName, 'Alex');
+});
+
+
+test('annual salary parser reads stated salary ranges and fixed annual rates', () => {
+  assert.deepEqual(parseAnnualSalaryGBP('Salary: £22,000 - £25,000 per annum'), {
+    minimumAnnualGBP: 22000, maximumAnnualGBP: 25000, basis: 'annual',
+  });
+  assert.deepEqual(parseAnnualSalaryGBP('Annual salary £22k–£28k'), {
+    minimumAnnualGBP: 22000, maximumAnnualGBP: 28000, basis: 'annual',
+  });
+  assert.deepEqual(parseAnnualSalaryGBP('Salary: £21,500 per year'), {
+    minimumAnnualGBP: 21500, maximumAnnualGBP: 21500, basis: 'annual',
+  });
+});
+
+test('salary parser does not annualise hourly, daily, monthly, or undisclosed pay', () => {
+  const unknown = { minimumAnnualGBP: null, maximumAnnualGBP: null, basis: 'unknown' };
+  assert.deepEqual(parseAnnualSalaryGBP('Pay: £14.50 per hour'), unknown);
+  assert.deepEqual(parseAnnualSalaryGBP('Pay: £120 per day'), unknown);
+  assert.deepEqual(parseAnnualSalaryGBP('Competitive salary, depending on experience'), unknown);
+});
+
+test('salary filter rejects disclosed annual maximums below £22k but keeps unknown and overlapping ranges', () => {
+  const prefs = {
+    keywords: ['IT support'], locations: ['London'],
+    employmentTypes: ['Full-time'], minimumAnnualSalaryGBP: 22000,
+  };
+  const base = {
+    role: 'IT support technician', company: 'Example',
+    location: 'London', employmentType: 'Full-time',
+  };
+  assert.equal(jobMatchesPreferences({ ...base, description: 'Salary: £19,000-£21,000 per annum' }, prefs), false);
+  assert.equal(jobMatchesPreferences({ ...base, description: 'Salary: £22,000-£26,000 per annum' }, prefs), true);
+  assert.equal(jobMatchesPreferences({ ...base, description: 'Salary: £20,000-£24,000 per annum' }, prefs), true);
+  assert.equal(jobMatchesPreferences({ ...base, description: 'Competitive salary, DOE' }, prefs), true);
+  assert.equal(jobMatchesPreferences({ ...base, description: 'Pay: £12 per hour' }, prefs), true);
+});
+
+test('location filters cover UK-wide roles, remote, hybrid and exclude known overseas locations', () => {
+  const base = {
+    role: 'Customer service assistant', company: 'Example',
+    description: 'Hybrid role', employmentType: 'Fixed-term contract',
+  };
+  const prefs = {
+    keywords: ['customer service'],
+    locations: ['London', 'Remote', 'Hybrid', 'Anywhere in the UK'],
+    employmentTypes: ['Temporary'],
+    minimumAnnualSalaryGBP: 22000,
+  };
+  assert.equal(jobMatchesPreferences({ ...base, location: 'Manchester, United Kingdom' }, prefs), true);
+  assert.equal(jobMatchesPreferences({ ...base, location: 'Remote within UK' }, prefs), true);
+  assert.equal(jobMatchesPreferences({ ...base, location: 'New York, USA' }, prefs), false);
+});
+
+test('unknown employment type remains eligible instead of being guessed', () => {
+  const base = {
+    role: 'IT support technician', company: 'Example', location: 'London',
+    employmentType: '', description: 'IT support role',
+  };
+  assert.equal(jobMatchesPreferences(base, {
+    keywords: ['IT support'], locations: ['London'],
+    employmentTypes: ['Full-time', 'Part-time'],
+  }), true);
 });
