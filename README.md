@@ -8,7 +8,7 @@ Zapply is a Discord job-listing autopilot. Once you have configured your candida
 
 - Monitors only configured Discord job channels and backfills recent posts after a restart.
 - Uses OpenAI to detect and extract job details. AI-selected application links/emails must exactly match links/emails present in the original post.
-- Filters jobs against your saved role keywords, excluded keywords, locations, and employment types.
+- Filters jobs against your saved role keywords, excluded keywords, locations, employment types, and minimum annual salary. Jobs without salary data remain eligible; only a clearly stated annual maximum below the target is excluded.
 - Creates a role-specific CV and cover-letter PDF using only facts in your supplied CV/profile.
 - Sends an application email when SMTP is configured and the recruiter email domain is explicitly allowlisted.
 - Otherwise uses Playwright on HTTPS application sites whose hostnames are explicitly allowlisted.
@@ -53,7 +53,7 @@ See [Simplify+ and other ATS integrations](./docs/JOB-SITE-INTEGRATIONS.md) for 
    - `OPENAI_API_KEY` and `OPENAI_MODEL`.
    - `AUTO_APPLY_ALLOWED_HOSTS`: comma-separated HTTPS hostnames for job application websites/ATS providers you have checked and permit automated applications on. Examples of the syntax only: `boards.greenhouse.io,jobs.lever.co`.
    - `AUTO_APPLY_ALLOWED_EMAIL_DOMAINS`: comma-separated recruiter email domains that may receive application emails. Use only domains you explicitly trust.
-   - `AUTO_APPLY_MAX_PER_DAY`: maximum successfully submitted applications each UTC day (1–30; default 5).
+   - `AUTO_APPLY_MAX_PER_DAY`: maximum successfully submitted applications each UTC day (1–30; default 15).
 5. Complete these local-only files:
    - `private/base-cv.md`: your factual CV.
    - `private/profile.md`: additional factual context for AI drafting.
@@ -65,6 +65,10 @@ See [Simplify+ and other ATS integrations](./docs/JOB-SITE-INTEGRATIONS.md) for 
 10. When your profile and host/email allowlists are complete, set `AUTO_APPLY_ENABLED=true` in `.env` and restart the bot. From then on eligible applications run without per-job approval.
 
 Keep the terminal open while the bot is running. Use `npm run dev` during development. Run it on a machine/server that stays online to monitor Discord continuously.
+
+## Default job-search preferences
+
+The example application profile is prefilled with IT support, junior software development, technology internships, graduate technology roles, help desk, retail, customer service, and hospitality. It includes London, remote, hybrid, and UK-wide locations; full-time, part-time, graduate/internship, and temporary work; and a £22,000 minimum gross annual salary. Jobs with undisclosed pay, or only hourly/daily rates, remain eligible because they cannot be compared reliably with an annual salary target. Change the defaults in `private/application-profile.json` to match your actual search. On an existing installation, update that private file manually; setup does not overwrite it.
 
 ## One-time sign-in for an approved job site
 
@@ -83,7 +87,7 @@ A visible Chromium window opens using Zapply's persistent browser profile. Sign 
 | `AUTO_APPLY_ENABLED` | Must be `true` to automatically prepare and submit eligible applications. Defaults to `false`. |
 | `AUTO_APPLY_ALLOWED_HOSTS` | Exact trusted HTTPS site domains for browser applications; subdomains are allowed. |
 | `AUTO_APPLY_ALLOWED_EMAIL_DOMAINS` | Exact trusted recruiter email domains; subdomains are allowed. |
-| `AUTO_APPLY_MAX_PER_DAY` | Daily successful submission cap, 1–30; default 5. |
+| `AUTO_APPLY_MAX_PER_DAY` | Daily successful submission cap, 1–30; default 15. |
 | `AUTO_APPLY_HEADLESS` | Run browser headlessly; default `true`. |
 | `BROWSER_PROFILE_DIR` | Persistent browser cookies/session directory. Keep private. |
 

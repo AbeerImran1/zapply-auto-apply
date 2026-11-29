@@ -40,7 +40,9 @@ async function processJobMessage(message) {
       company: parsed.company, role: parsed.role, location: parsed.location,
       employmentType: parsed.employmentType, description: parsed.description,
       applicationUrl: parsed.applicationUrl, applicationEmail: parsed.applicationEmail,
-      deadline: parsed.deadline, confidence: parsed.confidence, sourceUrl,
+      deadline: parsed.deadline, salaryMinAnnualGBP: parsed.salaryMinAnnualGBP,
+      salaryMaxAnnualGBP: parsed.salaryMaxAnnualGBP, salaryBasis: parsed.salaryBasis,
+      confidence: parsed.confidence, sourceUrl,
       sourceMessageId: message.id, sourceChannelId: message.channelId,
     });
     if (result.added) {

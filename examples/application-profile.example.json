@@ -16,12 +16,29 @@
     "requiresSponsorship": null
   },
   "preferences": {
-    "keywords": [
-      "junior developer",
-      "software developer",
+    "targetRoles": [
       "IT support",
-      "technical support",
-      "technology internship"
+      "Junior software developer",
+      "Technology internships",
+      "Graduate technology roles",
+      "Help desk technician",
+      "Retail assistant",
+      "Customer service",
+      "Hospitality"
+    ],
+    "keywords": [
+      "IT support",
+      "help desk technician",
+      "helpdesk",
+      "service desk",
+      "junior software developer",
+      "junior developer",
+      "technology internship",
+      "graduate technology",
+      "graduate software engineer",
+      "retail assistant",
+      "customer service",
+      "hospitality"
     ],
     "excludeKeywords": [
       "unpaid",
@@ -30,14 +47,16 @@
     "locations": [
       "London",
       "Remote",
-      "Hybrid"
+      "Hybrid",
+      "Anywhere in the UK"
     ],
     "employmentTypes": [
-      "full-time",
-      "part-time",
-      "internship",
-      "graduate"
-    ]
+      "Full-time",
+      "Part-time",
+      "Graduate / internship",
+      "Temporary"
+    ],
+    "minimumAnnualSalaryGBP": 22000
   },
   "answers": {
     "Notice period": "",
