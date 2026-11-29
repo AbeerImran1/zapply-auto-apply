@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hostIsAllowed, emailDomainIsAllowed, protectedQuestion, resolveCandidateValue } from '../src/web-applier.js';
+import { fieldContext, normaliseLabel, optionMatch } from '../src/form-engine.js';
 import { jobMatchesPreferences, validateApplicationProfile } from '../src/autopilot.js';
 import { parseAllowedHosts, parseBoolean } from '../src/config.js';
 import { parseAnnualSalaryGBP } from '../src/utils.js';
@@ -158,4 +159,59 @@ test('unknown employment type remains eligible instead of being guessed', () => 
     keywords: ['IT support'], locations: ['London'],
     employmentTypes: ['Full-time', 'Part-time'],
   }), true);
+});
+
+
+test('accessible form metadata combines fieldset questions, labels and ARIA names', () => {
+  const context = fieldContext({
+    question: 'What is your employment history?',
+    label: 'Current employer',
+    ariaLabel: '',
+    ariaLabelledBy: 'experience-heading',
+    placeholder: 'Company name',
+  });
+  assert.match(context, /employment history/);
+  assert.match(context, /current employer/);
+  assert.match(context, /experience heading/);
+  assert.equal(normaliseLabel('Employment Type / Full-Time'), 'employment type full time');
+});
+
+test('form answer resolver uses immediate notice and Summer 2027 availability', () => {
+  const candidate = {
+    availability: { noticePeriod: 'Immediate', internshipAvailability: 'Summer 2027' },
+    personal: {},
+    workAuthorisation: {},
+    answers: {},
+  };
+  assert.equal(resolveCandidateValue({ label: 'Notice period' }, candidate).value, 'Immediate');
+  assert.equal(resolveCandidateValue({ label: 'Internship availability' }, candidate).value, 'Summer 2027');
+});
+
+test('explicit custom answers match the exact field question only', () => {
+  const candidate = { personal: {}, workAuthorisation: {}, answers: { 'Are you willing to relocate?': 'No' } };
+  assert.deepEqual(
+    resolveCandidateValue({ question: 'Are you willing to relocate?', label: 'Answer' }, candidate),
+    { kind: 'value', value: 'No', source: 'explicit_answer' },
+  );
+  assert.equal(resolveCandidateValue({ question: 'Do you drive?' }, candidate).kind, 'unknown');
+});
+
+test('custom dropdown matching prefers exact accessible option labels', () => {
+  const options = [
+    { value: 'ft', text: 'Full-time', disabled: false },
+    { value: 'pt', text: 'Part-time', disabled: false },
+    { value: '', text: 'Select an option', disabled: true },
+  ];
+  assert.deepEqual(optionMatch(options, 'Full-time'), options[0]);
+  assert.equal(optionMatch(options, 'Unpaid'), null);
+});
+
+test('expanded protected-field detection blocks identity, legal and financial declarations', () => {
+  for (const phrase of [
+    'I confirm that the details are accurate',
+    'National Insurance number',
+    'Passport number',
+    'Bank account number',
+    'I agree to the terms and conditions',
+  ]) assert.equal(protectedQuestion(phrase), true);
 });
