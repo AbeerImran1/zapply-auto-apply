@@ -78,7 +78,7 @@ export function jobMatchesPreferences(job, preferences = {}) {
   if (locations.length) {
     const hasUkWide = locations.some((item) => ['anywhere in the uk', 'anywhere in uk', 'united kingdom'].includes(item));
     const isExplicitlyOutsideUk = /\b(united states|u\.s\.a?\.?|usa|canada|australia|india|france|germany|spain|italy|ireland|uae|united arab emirates|singapore)\b/i.test(String(job.location ?? ''));
-    const remoteHybridMatch = locations.some((item) => {
+    const remoteHybridMatch = (!hasUkWide || !isExplicitlyOutsideUk) && locations.some((item) => {
       if (item === 'remote') return /\b(remote|work from home|wfh)\b/i.test(locationText);
       if (item === 'hybrid') return /\bhybrid\b/i.test(locationText);
       return false;
