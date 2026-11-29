@@ -206,7 +206,17 @@ export async function fillField({ field, meta, profile, pack, scope }) {
         else await field.uncheck().catch(() => {});
         return { outcome: 'filled' };
       }
-      return { outcome: 'ignored' };
+      if (meta.type === 'checkbox' || meta.role === 'checkbox') {
+        if (/^(yes|true|1)$/i.test(String(choice.value))) {
+          await field.check();
+          return { outcome: 'filled' };
+        }
+        if (/^(no|false|0)$/i.test(String(choice.value))) {
+          await field.uncheck().catch(() => {});
+          return { outcome: 'filled' };
+        }
+      }
+      return { outcome: meta.required ? 'unresolved' : 'ignored', label: meta.question || meta.label || meta.name || 'Required choice option not found' };
     }
     if (!meta.required && meta.checked) await field.uncheck().catch(() => {});
     return { outcome: meta.required ? 'unresolved' : 'ignored', label: meta.question || meta.label || meta.name || 'Required choice' };
@@ -267,15 +277,31 @@ export async function fillApplicationStep({ form, profile, pack, scope }) {
   const fields = form.locator('input:not([type="hidden"]),select,textarea,[role="textbox"],[role="combobox"],[contenteditable="true"]');
   const count = await fields.count();
   const unresolved = [];
+  const radioGroups = new Map();
   let filled = 0;
 
   for (let i = 0; i < count; i += 1) {
     const field = fields.nth(i);
     if (!(await field.isVisible().catch(() => false))) continue;
     const meta = await inspectField(field);
+    const isRadio = meta.type === 'radio' || meta.role === 'radio';
+    const groupKey = meta.name || meta.question || meta.ariaLabelledBy || ('radio-' + i);
     const result = await fillField({ field, meta, profile, pack, scope });
     if (result.outcome === 'unresolved') unresolved.push(result.label);
     if (result.outcome === 'filled') filled += 1;
+
+    if (isRadio) {
+      const checked = await field.isChecked().catch(async () =>
+        (await field.getAttribute('aria-checked').catch(() => 'false')) === 'true');
+      const group = radioGroups.get(groupKey) ?? { required: false, checked: false, label: meta.question || meta.label || meta.name || 'Required choice' };
+      group.required ||= meta.required;
+      group.checked ||= checked;
+      radioGroups.set(groupKey, group);
+    }
+  }
+
+  for (const group of radioGroups.values()) {
+    if (group.required && !group.checked) unresolved.push(group.label);
   }
   return { unresolved: [...new Set(unresolved)], filled };
 }
