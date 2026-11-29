@@ -73,10 +73,10 @@ export function jobMatchesPreferences(job, preferences = {}) {
   const locations = (preferences.locations ?? []).map((x) => String(x).toLowerCase()).filter(Boolean);
   if (locations.length) {
     const hasUkWide = locations.some((item) => ['anywhere in the uk', 'anywhere in uk', 'united kingdom'].includes(item));
-    const isExplicitlyOutsideUk = /\\b(united states|u\\.s\\.a?\\.?|usa|canada|australia|india|france|germany|spain|italy|ireland|uae|united arab emirates|singapore)\\b/i.test(String(job.location ?? ''));
+    const isExplicitlyOutsideUk = /\b(united states|u\.s\.a?\.?|usa|canada|australia|india|france|germany|spain|italy|ireland|uae|united arab emirates|singapore)\b/i.test(String(job.location ?? ''));
     const remoteHybridMatch = locations.some((item) => {
-      if (item === 'remote') return /\\b(remote|work from home|wfh)\\b/i.test(locationText);
-      if (item === 'hybrid') return /\\bhybrid\\b/i.test(locationText);
+      if (item === 'remote') return /\b(remote|work from home|wfh)\b/i.test(locationText);
+      if (item === 'hybrid') return /\bhybrid\b/i.test(locationText);
       return false;
     });
     const directMatch = locations.some((location) =>
@@ -94,7 +94,7 @@ export function jobMatchesPreferences(job, preferences = {}) {
     'part-time': ['part-time', 'part time'],
     temporary: ['temporary', 'temp', 'fixed-term', 'fixed term', 'contract', 'casual'],
   };
-  if (requestedTypes.length && !requestedTypes.some((type) =>
+  if (typeText && requestedTypes.length && !requestedTypes.some((type) =>
     (typeSynonyms[type] ?? [type]).some((word) => typeText.includes(word)))) return false;
 
   const salaryFloor = Number(preferences.minimumAnnualSalaryGBP ?? 0);
