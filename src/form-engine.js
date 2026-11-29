@@ -141,6 +141,28 @@ export async function chooseApplicationForm(scope) {
       if (score > bestScore) { best = candidate; bestScore = score; }
     }
   }
+  const fallbacks = [
+    'main',
+    '[role="main"]',
+    '[data-testid*="application" i]',
+    '[data-automation-id*="application" i]',
+    '[aria-label*="application" i]',
+    'section',
+  ];
+  for (const selector of fallbacks) {
+    const candidates = scope.locator(selector);
+    const count = await candidates.count().catch(() => 0);
+    for (let index = 0; index < count; index += 1) {
+      const candidate = candidates.nth(index);
+      if (!(await candidate.isVisible().catch(() => false))) continue;
+      const text = (await candidate.innerText().catch(() => '')).slice(0, 10000);
+      if (!/\b(application|resume|curriculum vitae|cover letter|apply for|work experience|education history)\b/i.test(text)) continue;
+      const fields = candidate.locator('input,select,textarea,[role="textbox"],[role="combobox"],[contenteditable="true"]');
+      const fieldCount = await fields.count().catch(() => 0);
+      const score = fieldCount + 30;
+      if (fieldCount > 0 && score > bestScore) { best = candidate; bestScore = score; }
+    }
+  }
   return best;
 }
 
@@ -168,14 +190,26 @@ export async function fillField({ field, meta, profile, pack, scope }) {
     return { outcome: 'ignored' };
   }
   if (['checkbox','radio'].includes(meta.type) || ['checkbox','radio'].includes(meta.role)) {
-    if (meta.checked && !meta.required) {
-      await field.uncheck().catch(() => {});
+    const choice = resolveCandidateValue(meta, profile);
+    if (choice.kind === 'blocked') {
+      return { outcome: meta.required ? 'unresolved' : 'ignored', label: meta.question || meta.label || 'Protected choice' };
+    }
+    if (choice.kind === 'value') {
+      const wanted = NORMALISE(choice.value);
+      const option = NORMALISE(meta.label);
+      const matches = option === wanted || option.startsWith(wanted + ' ')
+        || (wanted === 'yes' && /^(yes|true)$/i.test(meta.value))
+        || (wanted === 'no' && /^(no|false)$/i.test(meta.value));
+      if (matches) {
+        if (meta.type === 'radio' || meta.role === 'radio') await field.check();
+        else if (/^(yes|true|1)$/i.test(String(choice.value))) await field.check();
+        else await field.uncheck().catch(() => {});
+        return { outcome: 'filled' };
+      }
       return { outcome: 'ignored' };
     }
-    if (meta.required) {
-      return { outcome: 'unresolved', label: meta.question || meta.label || meta.name || 'Required choice' };
-    }
-    return { outcome: 'ignored' };
+    if (!meta.required && meta.checked) await field.uncheck().catch(() => {});
+    return { outcome: meta.required ? 'unresolved' : 'ignored', label: meta.question || meta.label || meta.name || 'Required choice' };
   }
   if (meta.type === 'password') {
     return { outcome: meta.required ? 'unresolved' : 'ignored', label: meta.label || 'Password field' };
